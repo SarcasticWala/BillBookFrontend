@@ -1,11 +1,18 @@
-import { useGetCategoriesQuery } from "../../features/party/partyApiSlice";
+import {
+  useGetCategoriesQuery,
+  useDeletePartyMutation,
+} from "../../features/party/partyApiSlice";
 import { Table } from "../Table/Table";
 import { Shimmer } from "../UI/Shimmer";
 import type { Column } from "../Table/Table";
 import { Badge } from "../UI/Badge";
+import { RowActionsMenu } from "../UI/RowActionsMenu";
+import { MdDeleteOutline } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 interface Party {
+  id: string;
   name: string;
   category: string;
   mobile: string;
@@ -40,6 +47,17 @@ export const PartiesTable: React.FC<PartiesTableProps> = ({
   isError,
 }) => {
   const navigate = useNavigate();
+  const [deleteParty] = useDeletePartyMutation();
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm("Delete this party? This cannot be undone.")) return;
+    try {
+      await deleteParty(id).unwrap();
+      toast.success("Party deleted");
+    } catch (err: any) {
+      toast.error(err?.data?.message || "Failed to delete party");
+    }
+  };
 
   const { data: categoriesData } = useGetCategoriesQuery(undefined);
   const categoryById: Record<string, string> = {};
@@ -51,6 +69,7 @@ export const PartiesTable: React.FC<PartiesTableProps> = ({
   const filteredParties = partiesData;
 
   const parties: Party[] = filteredParties.map((party: any) => ({
+    id: party.id || party._id,
     name: partyName(party) || "-",
     category: partyCategoryName(party, categoryById) || "-",
     mobile: partyMobile(party) || "-",
@@ -84,6 +103,22 @@ export const PartiesTable: React.FC<PartiesTableProps> = ({
         >
           {value}
         </span>
+      ),
+    },
+    {
+      header: "",
+      accessor: "id",
+      render: (_value: string, row: Party) => (
+        <RowActionsMenu
+          actions={[
+            {
+              label: "Delete",
+              icon: <MdDeleteOutline className="text-base" />,
+              danger: true,
+              onClick: () => handleDelete(row.id),
+            },
+          ]}
+        />
       ),
     },
   ];

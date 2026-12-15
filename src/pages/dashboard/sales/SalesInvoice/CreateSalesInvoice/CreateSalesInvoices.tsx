@@ -438,14 +438,21 @@ export const CreateSalesForm: React.FC = () => {
   };
 
   const handleDiscountValueChange = (index: number, val: string) => {
-    const discountValue = parseFloat(val) || 0;
     const row = {
       ...formik.values.itemDetails[index],
-      discountBeforeTax: discountValue,
       serialNos: formik.values.itemDetails[index].serialNos || [],
     };
     row.basePricePerItem = row.basePricePerItem ?? row.pricePerItem;
-    
+
+    // A line discount can never exceed the item's own price — beyond that
+    // the "discount" turns into a negative price/total.
+    const rawDiscountValue = parseFloat(val) || 0;
+    const discountValue = Math.min(
+      Math.max(rawDiscountValue, 0),
+      row.basePricePerItem
+    );
+    row.discountBeforeTax = discountValue;
+
     row.discountPercentage = row.basePricePerItem
       ? parseFloat(((discountValue / row.actualPricePerItem) * 100).toFixed(2))
       : 0;
@@ -471,10 +478,14 @@ export const CreateSalesForm: React.FC = () => {
   };
 
   const handleDiscountPercentChange = (index: number, val: string) => {
-    const discountPct = parseFloat(val) || 0;
     const row = { ...formik.values.itemDetails[index], serialNos: formik.values.itemDetails[index].serialNos || [] };
 
     row.basePricePerItem = row.basePricePerItem ?? row.pricePerItem;
+
+    // A discount percentage is bounded to 0–100%; above that the resulting
+    // price/total would go negative.
+    const rawDiscountPct = parseFloat(val) || 0;
+    const discountPct = Math.min(Math.max(rawDiscountPct, 0), 100);
 
     const discountValue = parseFloat(
       ((row.basePricePerItem  * discountPct) / 100).toFixed(2)
@@ -645,7 +656,7 @@ const handleTaxPercentChange = (index: number, val: string) => {
       render: (_, row, index) => (
         <input
           type="number"
-          value={row.pricePerItem}
+          value={row.basePricePerItem ?? row.pricePerItem}
           data-actual-value={row.actualPricePerItem}
           onChange={(e) => handlePriceChange(index, e.target.value)}
           className="w-24 rounded px-1 py-0.5 text-right bg-gray-50 border border-gray-200 focus:outline-none focus:border-primary focus:bg-white text-base xl:text-[13px]"
@@ -663,6 +674,8 @@ const handleTaxPercentChange = (index: number, val: string) => {
             <input
               type="number"
               value={row.discountBeforeTax}
+              min={0}
+              max={row.basePricePerItem ?? row.pricePerItem}
               onChange={(e) => handleDiscountValueChange(index, e.target.value)}
               className="w-full rounded px-4 py-0.5 text-right bg-gray-50 border border-gray-200 focus:outline-none focus:border-primary focus:bg-white text-base xl:text-[13px]"
               placeholder="0"
@@ -672,6 +685,8 @@ const handleTaxPercentChange = (index: number, val: string) => {
             <input
               type="number"
               value={row.discountPercentage || 0}
+              min={0}
+              max={100}
               onChange={(e) =>
                 handleDiscountPercentChange(index, e.target.value)
               }

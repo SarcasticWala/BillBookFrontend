@@ -1,6 +1,11 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useGetPartyByIdQuery, useGetCategoriesQuery } from "../../features/party/partyApiSlice";
-import { MdEdit } from "react-icons/md";
+import {
+  useGetPartyByIdQuery,
+  useGetCategoriesQuery,
+  useDeletePartyMutation,
+} from "../../features/party/partyApiSlice";
+import { MdEdit, MdDeleteOutline } from "react-icons/md";
+import { toast } from "react-toastify";
 import { Button } from "../UI/Button";
 import { PageHeader } from "../UI/PageHeader";
 import { FormSection } from "../UI/FormSection";
@@ -11,6 +16,18 @@ export default function PartyDetail() {
   const { id } = useParams();
   const { data, isLoading, isError } = useGetPartyByIdQuery(id || "");
   const { data: categoriesData } = useGetCategoriesQuery(undefined);
+  const [deleteParty] = useDeletePartyMutation();
+
+  const handleDelete = async () => {
+    if (!window.confirm("Delete this party? This cannot be undone.")) return;
+    try {
+      await deleteParty(id || "").unwrap();
+      toast.success("Party deleted");
+      navigate("/parties");
+    } catch (err: any) {
+      toast.error(err?.data?.message || "Failed to delete party");
+    }
+  };
 
   if (isLoading)
     return <div className="p-4 sm:p-6 text-gray-500 secondary-font">Loading party…</div>;
@@ -57,9 +74,14 @@ export default function PartyDetail() {
         subtitle="Party profile"
         onBack={() => navigate(-1)}
         actions={
-          <Button onClick={() => navigate(`/parties/create-party/${party.id}`)}>
-            <MdEdit /> Edit party
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="danger" onClick={handleDelete}>
+              <MdDeleteOutline /> Delete party
+            </Button>
+            <Button onClick={() => navigate(`/parties/create-party/${party.id}`)}>
+              <MdEdit /> Edit party
+            </Button>
+          </div>
         }
       />
 
@@ -126,7 +148,7 @@ export default function PartyDetail() {
             />
             <DetailRow
               label="Credit Limit"
-              value={`₹${party.creditLimit || "-"}`}
+              value={party.creditLimit ? `₹${party.creditLimit}` : "-"}
             />
           </div>
         </FormSection>

@@ -76,6 +76,14 @@ export const partyApi = createApi({
       }),
       invalidatesTags: ["Party"],
     }),
+
+    deleteParty: builder.mutation({
+      query: (id: string) => ({
+        url: `delete-party/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Party"],
+    }),
   }),
 });
 
@@ -89,4 +97,5 @@ export const {
   useGetLocationsQuery,
   useBulkCreatePartiesMutation,
   useUpdatePartyMutation,
+  useDeletePartyMutation,
 } = partyApi;

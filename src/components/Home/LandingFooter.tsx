@@ -72,16 +72,21 @@ const LandingFooter: React.FC<LandingFooterProps> = ({ compact = false }) => {
             )}
             <div className="flex items-center gap-2.5">
               {socials.map(({ Icon, label }) => (
-                <a
+                // No live social profiles are configured yet — a "#" href
+                // used to silently lead nowhere. Render as a disabled,
+                // non-navigating placeholder instead until real URLs exist.
+                <span
                   key={label}
-                  href="#"
-                  aria-label={label}
-                  className={`rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-indigo-600 hover:text-white transition-colors ${
+                  role="link"
+                  aria-disabled="true"
+                  aria-label={`${label} (coming soon)`}
+                  title={`${label} — coming soon`}
+                  className={`rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center cursor-not-allowed ${
                     compact ? "w-9 h-9 xl:w-7 xl:h-7" : "w-11 h-11 xl:w-9 xl:h-9"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
-                </a>
+                </span>
               ))}
             </div>
           </div>

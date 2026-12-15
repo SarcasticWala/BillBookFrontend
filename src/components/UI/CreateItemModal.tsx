@@ -175,6 +175,9 @@ export const CreateItemModal = ({
           "All serial numbers must be filled when serialisation is on"
         );
       }
+      if (form.openingStock !== "" && Number(form.openingStock) < 0) {
+        errors.push("Opening Stock cannot be negative");
+      }
     }
 
     if (itemType === "SERVICE") {
@@ -322,7 +325,9 @@ export const CreateItemModal = ({
 
     // Opening Stock changes with serial number tracking
     if (name === "openingStock") {
-      const stockNum = parseInt(value) || 0;
+      // Opening Stock can never be negative.
+      const sanitized = value.replace(/-/g, "");
+      const stockNum = parseInt(sanitized) || 0;
       const newSerials =
         form.hasSerialisationOn && stockNum > 0
           ? Array.from(
@@ -332,7 +337,7 @@ export const CreateItemModal = ({
           : [];
       setForm((prev) => ({
         ...prev,
-        openingStock: value,
+        openingStock: sanitized,
         itemSerialNos: newSerials,
       }));
       return;
@@ -624,8 +629,8 @@ export const CreateItemModal = ({
                       {taxOptions.map((tax: any) => (
                         <option key={tax.id} value={tax.id}>
                           GST @ {tax.value}%{" "}
-                          {tax.cessValue != 0
-                            ? `+ cess @ ${tax.cessValue}`
+                          {tax.cessValue != null && Number(tax.cessValue) !== 0
+                            ? `+ cess @ ${tax.cessValue}%`
                             : ""}
                         </option>
                       ))}

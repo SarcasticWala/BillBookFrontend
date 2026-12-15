@@ -24,7 +24,9 @@ const tiers = [
     name: "Growth",
     tagline: "For growing retailers & distributors",
     monthly: 99,
-    yearly: 82,
+    // monthly * 10/12 = 82.5 — round-half-up, same convention as the other
+    // tiers (Starter's 27.5 already rounds up to 28), so this rounds to 83.
+    yearly: 83,
     features: [
       "Everything in Starter",
       "Unlimited items & parties",

@@ -114,6 +114,27 @@ const CreateParty: React.FC = () => {
       toast.error("Enter a valid 15-character GSTIN, e.g. 27AAPFU0939F1ZV");
       return;
     }
+    // Structural check only — the backend is the source of truth (see schemas.ts).
+    if (panNumber.trim() && !/^[A-Za-z]{5}\d{4}[A-Za-z]$/.test(panNumber.trim())) {
+      toast.error("Enter a valid PAN number, e.g. AAAAA9999A");
+      return;
+    }
+    // An exact name+mobile match is an indistinguishable duplicate (the
+    // invoice party picker can't tell them apart) — unlike the mobile-only
+    // warning above, this one blocks the save. The backend enforces this too.
+    const exactDuplicate = existingParties.find(
+      (p) =>
+        (p.mobileNo || p.mobileNumber) === mobileNo.trim() &&
+        String(p.partyName || p.name || "").trim().toLowerCase() ===
+          partyName.trim().toLowerCase() &&
+        String(p._id || p.id) !== String(id)
+    );
+    if (exactDuplicate) {
+      toast.error(
+        `A party named "${exactDuplicate.partyName || exactDuplicate.name}" with this mobile number already exists`
+      );
+      return;
+    }
 
     const payload = {
       partyName,

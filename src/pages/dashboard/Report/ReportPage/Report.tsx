@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { FiFilter, FiCalendar } from "react-icons/fi";
 import { MdOutlineStar, MdAttachMoney, MdOutlinePayment, MdMoneyOff, MdReceiptLong } from "react-icons/md";
 import { toast } from "react-toastify";
@@ -533,7 +534,16 @@ const ReportDetail: React.FC<{ reportKey: ReportKey; onBack: () => void }> = ({ 
 
 const ReportPage = () => {
   const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({});
-  const [selectedReport, setSelectedReport] = useState<ReportKey | null>(null);
+  // The open report lives in the URL (?report=salesSummary) rather than local
+  // state, so a refresh (or a shared link) lands back on the same report
+  // instead of bouncing to the report list.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedReport = searchParams.get("report");
+  const selectedReport = (Object.values(REPORT_KEYS) as string[]).includes(
+    requestedReport || ""
+  )
+    ? (requestedReport as ReportKey)
+    : null;
 
   const toggleExpand = (title: string) => {
     setExpandedSections((prev) => ({ ...prev, [title]: !prev[title] }));
@@ -542,7 +552,7 @@ const ReportPage = () => {
   const handleItemClick = (item: string) => {
     const key = REPORT_KEYS[item];
     if (key) {
-      setSelectedReport(key);
+      setSearchParams({ report: key });
     } else {
       toast.info(`${item} is coming soon`);
     }
@@ -551,7 +561,7 @@ const ReportPage = () => {
   if (selectedReport) {
     return (
       <div className="min-h-full secondary-font">
-        <ReportDetail reportKey={selectedReport} onBack={() => setSelectedReport(null)} />
+        <ReportDetail reportKey={selectedReport} onBack={() => setSearchParams({})} />
       </div>
     );
   }

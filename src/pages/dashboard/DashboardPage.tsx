@@ -9,6 +9,7 @@ import {
 } from "react-icons/md";
 import { FiArrowUpRight } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import { Button } from "../../components/UI/Button";
 import { Card } from "../../components/UI/Card";
 import { Badge } from "../../components/UI/Badge";
@@ -70,10 +71,18 @@ const DashboardPage = () => {
         </div>
 
         <div className="flex items-center gap-1.5">
-          {[MdNotificationsNone, MdCampaign, MdCardGiftcard, MdPeopleAlt].map((Icon, i) => (
+          {[
+            { Icon: MdNotificationsNone, label: "Notifications" },
+            { Icon: MdCampaign, label: "Announcements" },
+            { Icon: MdCardGiftcard, label: "Referral rewards" },
+            { Icon: MdPeopleAlt, label: "Team" },
+          ].map(({ Icon, label }, i) => (
             <button
               key={i}
               type="button"
+              aria-label={label}
+              title={label}
+              onClick={() => toast.info(`${label} — coming soon`)}
               className="h-11 w-11 xl:h-9 xl:w-9 flex items-center justify-center rounded-lg text-gray-500 hover:bg-white hover:text-gray-800 hover:shadow-[var(--shadow-xs)] transition-all cursor-pointer"
             >
               <Icon className="text-xl" />

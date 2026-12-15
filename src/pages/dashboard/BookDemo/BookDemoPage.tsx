@@ -103,10 +103,16 @@ const BookDemoPage: React.FC = () => {
   useEffect(() => {
     const u = meData?.data;
     if (!u) return;
+    // Profile phone may be stored with a country code (e.g. "+911234567890");
+    // this field only accepts a bare 10-digit number, so strip to digits and
+    // keep just the last 10 — otherwise the prefilled value fails validation
+    // the moment it's shown.
+    const digits = String(u.phone || "").replace(/\D/g, "");
+    const mobileNo = digits.length > 10 ? digits.slice(-10) : digits;
     setForm((prev) => ({
       ...prev,
       name: prev.name || u.name || "",
-      mobileNo: prev.mobileNo || u.phone || "",
+      mobileNo: prev.mobileNo || mobileNo,
       email: prev.email || u.email || "",
       businessName: prev.businessName || u.businessName || "",
     }));

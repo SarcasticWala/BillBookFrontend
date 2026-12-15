@@ -415,7 +415,7 @@ export default function AuthPage() {
                 />
                 <PasswordStrength value={form.password} />
                 <div>
-                  <label className="input-label">Mobile Number</label>
+                  <label htmlFor="mobile" className="input-label">Mobile Number</label>
                   <div
                     className={`flex items-center gap-2 rounded-xl border px-3 bg-white transition-all focus-within:ring-2 ${
                       errors.mobile
@@ -425,6 +425,8 @@ export default function AuthPage() {
                   >
                     <span className="text-sm text-gray-500 shrink-0">🇮🇳 +91</span>
                     <input
+                      id="mobile"
+                      name="mobile"
                       type="tel"
                       inputMode="numeric"
                       maxLength={10}
@@ -842,11 +844,19 @@ function SwitchHint({
   );
 }
 
+// Slugifies a label into a stable id/name when the caller doesn't pass one —
+// e.g. "Full name" -> "full-name" — so the <label> can point at its input via
+// `htmlFor` (the invoice form's shared Input component already does this).
+const slugify = (s: string) =>
+  s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
 function Field({
   label,
   icon,
   error,
   onChange,
+  id,
+  name,
   ...inputProps
 }: {
   label: string;
@@ -854,9 +864,10 @@ function Field({
   error?: string;
   onChange: (v: string) => void;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange">) {
+  const inputId = id || name || slugify(label);
   return (
     <div>
-      <label className="input-label">{label}</label>
+      <label htmlFor={inputId} className="input-label">{label}</label>
       <div
         className={`flex items-center gap-2 rounded-xl border px-3 bg-white transition-all ${
           error
@@ -867,6 +878,8 @@ function Field({
         <span className="text-gray-400">{icon}</span>
         <input
           {...inputProps}
+          id={inputId}
+          name={name || inputId}
           onChange={(e) => onChange(e.target.value)}
           className="w-full py-2.5 text-base xl:text-sm text-gray-900 placeholder:text-gray-400 outline-none bg-transparent"
         />
@@ -893,9 +906,10 @@ function PasswordField({
   autoComplete?: string;
   label?: string;
 }) {
+  const inputId = slugify(label);
   return (
     <div>
-      <label className="input-label">{label}</label>
+      <label htmlFor={inputId} className="input-label">{label}</label>
       <div
         className={`flex items-center gap-2 rounded-xl border px-3 bg-white transition-all ${
           error
@@ -907,6 +921,8 @@ function PasswordField({
           <FiLock />
         </span>
         <input
+          id={inputId}
+          name={inputId}
           type={show ? "text" : "password"}
           value={value}
           onChange={(e) => onChange(e.target.value)}
